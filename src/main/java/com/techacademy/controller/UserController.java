@@ -2,8 +2,8 @@ package com.techacademy.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
-import org.springframework.validation.annotation.Validated;
+import org.springframework.validation.BindingResult;        // 追加
+import org.springframework.validation.annotation.Validated; // 追加
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,36 +42,34 @@ public class UserController {
         return "redirect:/user/list";
     }
 
-    // ---------------- 更新処理 ----------------
 
     /** User更新画面を表示 */
     @GetMapping(value = {"/update/{id}", "/update"})
     public String getUser(@ModelAttribute User user, Model model,
                           @PathVariable(required = false) Integer id) {
         if (id != null) {
+            // 一覧から遷移 → DBから取得
             model.addAttribute("user", service.getUser(id));
         } else {
+            // POST からエラーで戻ってきた場合 → 送信データを表示
             model.addAttribute("user", user);
         }
         return "user/update";
     }
 
-
     /** User更新処理 */
     @PostMapping("/update/{id}")
-    public String postUser(@PathVariable("id") Integer id,
-                           @Validated User user,
-                           BindingResult res,
-                           Model model) {
+    public String postUpdate(@PathVariable Integer id,
+                             @Validated @ModelAttribute User user,
+                             BindingResult res,
+                             Model model) {
         if (res.hasErrors()) {
-            user.setId(id);  // 念のためIDをセット
-            model.addAttribute("user", user);
-            return "user/update";  // エラーがあればupdate.htmlに戻す
+            // 入力エラーがあれば GET メソッドに戻す
+            return getUser(user, model, null);
         }
 
-        user.setId(id);
         service.saveUser(user);
         return "redirect:/user/list";
     }
-    }
+}
 
